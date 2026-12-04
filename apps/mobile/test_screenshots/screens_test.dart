@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lume/main.dart';
 import 'package:lume/src/api_client.dart';
+import 'package:lume/src/auth/session.dart';
 import 'package:lume/src/screens/address_screen.dart' show demoAddress;
 import 'package:material_ui/material_ui.dart';
 
@@ -99,7 +100,22 @@ final _results = [
 MockClient _api() => MockClient((req) async {
       Object body;
       final path = req.url.path;
-      if (path == '/v1/categories') {
+      if (path == '/v1/auth/login') {
+        body = {
+          'accessToken': 'a',
+          'expiresIn': 900,
+          'refreshToken': 'r',
+          'refreshTokenExpiresAt': '2030-01-01T00:00:00Z',
+          'user': {
+            'id': 'u1',
+            'name': 'Maria Souza',
+            'email': 'maria@exemplo.com.br',
+            'phone': null,
+            'role': 'USER',
+            'createdAt': '2026-01-01T00:00:00Z',
+          },
+        };
+      } else if (path == '/v1/categories') {
         body = [
           for (final (slug, name) in _cats)
             {'id': slug, 'slug': slug, 'name': name, 'icon': null, 'sensitive': false, 'children': <Object>[]},
@@ -145,7 +161,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> boot(WidgetTester tester, {bool withAddress = true, bool iphone = false}) async {
+  Future<void> boot(WidgetTester tester, {bool withAddress = true, bool iphone = false, bool loggedIn = false}) async {
     tester.view.physicalSize = const Size(780, 1688); // 390 x 844 pt
     tester.view.devicePixelRatio = 2;
     if (iphone) {
@@ -155,8 +171,12 @@ void main() {
       tester.view.viewPadding = insets;
     }
     addTearDown(tester.view.reset);
+    final api = ApiClient(baseUrl: 'http://t', client: _api());
+    final session = Session(api: api, store: MemoryTokenStore());
+    if (loggedIn) await session.login('maria@exemplo.com.br', 'x');
     await tester.pumpWidget(LumeApp(
-      api: ApiClient(baseUrl: 'http://t', client: _api()),
+      api: api,
+      session: session,
       openUrl: (_) async => true,
       initialAddress: withAddress ? demoAddress : null,
     ));
@@ -220,4 +240,32 @@ void main() {
     await tester.tap(card.hitTestable());
     await _shot(tester, '08_iphone_detalhe');
   }, variant: iphone);
+
+  testWidgets('09 perfil sem login', (tester) async {
+    await boot(tester);
+    await tester.tap(find.text('Perfil'));
+    await _shot(tester, '09_perfil_sem_login');
+  });
+
+  testWidgets('10 entrar', (tester) async {
+    await boot(tester);
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-register')));
+    await _shot(tester, '10_criar_conta');
+  });
+
+  testWidgets('11 perfil com login', (tester) async {
+    await boot(tester, loggedIn: true);
+    await tester.tap(find.text('Perfil'));
+    await _shot(tester, '11_perfil_com_login');
+  });
+
+  testWidgets('12 excluir conta', (tester) async {
+    await boot(tester, loggedIn: true);
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-delete')));
+    await _shot(tester, '12_excluir_conta');
+  });
 }

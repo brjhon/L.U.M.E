@@ -15,3 +15,6 @@ apps/mobile/build/
 apps/mobile/.flutter-plugins*
 *.tsbuildinfo
 test_screenshots/goldens/
+
+# Screenshots geradas pela CI / localmente (artefato, não versionar)
+apps/mobile/test_screenshots/goldens/

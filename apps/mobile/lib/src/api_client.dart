@@ -58,6 +58,20 @@ class ApiClient {
     return body;
   }
 
+  /// Envia JSON e devolve o corpo decodificado (ou lança [ApiException]).
+  /// Com [token], vai no cabeçalho `Authorization: Bearer`.
+  Future<dynamic> send(String method, String path, {Object? body, String? token}) async {
+    final req = http.Request(method, _uri(path));
+    req.headers['content-type'] = 'application/json';
+    if (token != null) req.headers['authorization'] = 'Bearer $token';
+    if (body != null) req.body = jsonEncode(body);
+    final res = await http.Response.fromStream(await _client.send(req));
+    return _decode(res);
+  }
+
+  Future<dynamic> postJson(String path, Object body, {String? token}) =>
+      send('POST', path, body: body, token: token);
+
   Future<Map<String, dynamic>> health() async =>
       (await _get(_uri('/health'))) as Map<String, dynamic>;
 

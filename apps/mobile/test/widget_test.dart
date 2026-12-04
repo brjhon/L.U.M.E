@@ -189,7 +189,7 @@ void main() {
     expect(calls.any((u) => u.path == '/v1/listings/l1/contact-events'), isTrue);
   });
 
-  testWidgets('início com endereço mostra destaques; abas Favoritos e Perfil avisam "em breve"', (tester) async {
+  testWidgets('início com endereço mostra destaques; aba Favoritos avisa "em breve"', (tester) async {
     await tester.pumpWidget(LumeApp(
       api: ApiClient(baseUrl: 'http://t', client: fakeApi()),
       initialAddress: const SelectedAddress(label: 'Casa', location: GeoPoint(-23.5, -46.6)),

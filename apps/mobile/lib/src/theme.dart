@@ -23,6 +23,15 @@ ThemeData buildLumeTheme() {
     secondary: LumeColors.navy,
     surface: LumeColors.surface,
     onSurface: LumeColors.text,
+    // A paleta gerada a partir do laranja puxa tons marrons/rosados; fixa os neutros da marca.
+    onSurfaceVariant: LumeColors.textMuted,
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: Colors.white,
+    surfaceContainer: Colors.white,
+    surfaceContainerHigh: Colors.white,
+    surfaceContainerHighest: LumeColors.background,
+    outline: LumeColors.border,
+    outlineVariant: LumeColors.border,
     brightness: Brightness.light,
   );
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
@@ -37,12 +46,13 @@ ThemeData buildLumeTheme() {
       titleSmall: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       bodySmall: text.bodySmall?.copyWith(color: LumeColors.textMuted),
     ),
-    appBarTheme: const AppBarTheme(
+    // Estilos de texto derivados do tema herdam a fonte do app (SF Pro no iPhone, Roboto no Android).
+    appBarTheme: AppBarTheme(
       backgroundColor: LumeColors.navy,
       foregroundColor: Colors.white,
       elevation: 0,
       centerTitle: true,
-      titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
+      titleTextStyle: text.titleMedium?.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
     ),
     cardTheme: CardThemeData(
       color: LumeColors.surface,
@@ -57,6 +67,10 @@ ThemeData buildLumeTheme() {
       filled: true,
       fillColor: Colors.white,
       hintStyle: const TextStyle(color: LumeColors.textMuted),
+      labelStyle: const TextStyle(color: LumeColors.textMuted),
+      prefixIconColor: LumeColors.textMuted,
+      suffixIconColor: LumeColors.textMuted,
+      helperStyle: const TextStyle(color: LumeColors.textMuted),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(
@@ -73,7 +87,7 @@ ThemeData buildLumeTheme() {
         backgroundColor: LumeColors.orange,
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
@@ -82,8 +96,18 @@ ThemeData buildLumeTheme() {
         foregroundColor: LumeColors.navy,
         side: const BorderSide(color: LumeColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        textStyle: text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
       ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+    ),
+    listTileTheme: const ListTileThemeData(iconColor: LumeColors.navy, textColor: LumeColors.text),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      titleTextStyle: text.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w800),
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: Colors.white,

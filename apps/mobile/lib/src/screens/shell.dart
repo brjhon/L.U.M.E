@@ -1,18 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../api_client.dart';
+import '../auth/session.dart';
 import '../models.dart';
 import '../widgets/brand.dart';
 import 'home_screen.dart';
+import 'profile_screen.dart';
 import 'results_screen.dart';
 
-/// Navegação inferior (PDF, pág. 7). Favoritos e Perfil dependem de login (Sprint 1/4).
+/// Navegação inferior (PDF, pág. 7). Favoritos depende de login (Sprint 4).
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.api, required this.address, required this.openUrl});
+  const AppShell({
+    super.key,
+    required this.api,
+    required this.address,
+    required this.openUrl,
+    required this.session,
+  });
 
   final ApiClient api;
   final ValueNotifier<SelectedAddress?> address;
   final UrlOpener openUrl;
+  final Session session;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -32,11 +41,7 @@ class _AppShellState extends State<AppShell> {
         icon: Icons.favorite_border,
         message: 'Em breve você poderá salvar comércios e profissionais para achar rápido depois.',
       ),
-      const _ComingSoon(
-        title: 'Perfil',
-        icon: Icons.person_outline,
-        message: 'Em breve: entrar com sua conta e participar da comunidade do seu condomínio.',
-      ),
+      ProfileScreen(session: widget.session),
     ];
     return Scaffold(
       // Cada aba só é montada na primeira visita (a aba Buscar não busca à toa) e depois mantém o estado.
