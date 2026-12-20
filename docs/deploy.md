@@ -74,6 +74,7 @@ Crie dois registros **A** apontando para o IP da VPS, por exemplo `api.seudomini
 git clone https://github.com/<sua-conta>/L.U.M.E.git lume && cd lume
 cp .env.production.example .env.production
 openssl rand -hex 24          # cole como POSTGRES_PASSWORD
+openssl rand -hex 32          # cole como ADMIN_API_TOKEN (acesso da equipe ao painel)
 nano .env.production          # domínios, e-mail, chave do Google
 chmod 600 .env.production
 

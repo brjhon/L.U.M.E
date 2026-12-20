@@ -100,6 +100,7 @@ services:
       TRUST_PROXY: 1
       GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
       GEOCODER_USER_AGENT: ${GEOCODER_USER_AGENT:-}
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -115,3 +115,68 @@ export interface ApiError {
   path: string;
   timestamp: string;
 }
+
+/* ---------- Painel administrativo (Sprint 2) ---------- */
+
+export const COVERAGE_TYPES = ['RADIUS', 'POLYGON', 'COMMUNITY'] as const;
+export type CoverageType = (typeof COVERAGE_TYPES)[number];
+
+/** Decisões possíveis na moderação (o estado inicial é sempre PENDING). */
+export const MODERATION_DECISIONS = ['APPROVED', 'REJECTED', 'SUSPENDED'] as const;
+export type ModerationDecision = (typeof MODERATION_DECISIONS)[number];
+
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminProviderLocation {
+  id: string;
+  address: string;
+  location: GeoPoint;
+}
+
+export interface AdminCoverageArea {
+  id: string;
+  type: CoverageType;
+  radiusM: number | null;
+  center: GeoPoint | null;
+  /** GeoJSON MultiPolygon (WGS84). */
+  polygon: { type: 'MultiPolygon'; coordinates: number[][][][] } | null;
+  community: { id: string; name: string } | null;
+  verifiedAt: string | null;
+}
+
+export interface AdminListing {
+  id: string;
+  providerId: string;
+  title: string;
+  description: string | null;
+  mode: ServiceMode;
+  status: ModerationStatus;
+  category: CategorySummary;
+  coverage: AdminCoverageArea[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminProviderSummary {
+  id: string;
+  kind: ProviderKind;
+  displayName: string;
+  status: ModerationStatus;
+  listingCount: number;
+  pendingListingCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminProvider extends Omit<AdminProviderSummary, 'listingCount' | 'pendingListingCount'> {
+  description: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  locations: AdminProviderLocation[];
+  listings: AdminListing[];
+}

@@ -37,7 +37,13 @@ describe('loadEnv', () => {
       DATABASE_URL: 'postgres://lume:Xk29fj3lQp@db:5432/lume',
       CORS_ORIGINS: 'https://painel.exemplo.com.br',
       GEOCODER_USER_AGENT: 'lume (ops@exemplo.com.br)',
+      ADMIN_API_TOKEN: 'a'.repeat(64),
     };
+
+    it('exige ADMIN_API_TOKEN longo', () => {
+      expect(() => loadEnv({ ...prod, ADMIN_API_TOKEN: '' })).toThrow(/ADMIN_API_TOKEN/);
+      expect(() => loadEnv({ ...prod, ADMIN_API_TOKEN: 'curto' })).toThrow(/ADMIN_API_TOKEN/);
+    });
 
     it('aceita configuração completa', () => {
       expect(loadEnv(prod).isProduction).toBe(true);

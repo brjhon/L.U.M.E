@@ -20,7 +20,15 @@ export interface Env {
    * Sem isso, atrás de proxy, todo cliente teria o IP do proxy e o rate limit seria compartilhado.
    */
   trustProxy: number;
+  /**
+   * Token das rotas /v1/admin (cadastro e moderação pela equipe LUME) enquanto o login do
+   * Sprint 1 não existe. Sem token, essas rotas recusam todo acesso.
+   */
+  adminApiToken: string | null;
 }
+
+/** Tamanho mínimo do ADMIN_API_TOKEN em produção (`openssl rand -hex 32` gera 64). */
+export const ADMIN_TOKEN_MIN_LENGTH = 32;
 
 const DEV_USER_AGENT = 'lume-dev (contato@lume.app)';
 
@@ -43,6 +51,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const isProduction = nodeEnv === 'production';
   const googleMapsApiKey = source.GOOGLE_MAPS_API_KEY?.trim() || null;
   const geocoderUserAgent = source.GEOCODER_USER_AGENT?.trim() || DEV_USER_AGENT;
+  const adminApiToken = source.ADMIN_API_TOKEN?.trim() || null;
   const corsRaw = source.CORS_ORIGINS?.trim();
   const corsOrigins = (corsRaw || 'http://localhost:3001')
     .split(',')
@@ -63,6 +72,11 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     if (/:\/\/[^:]+:(lume|postgres|password|senha)@/.test(databaseUrl)) {
       problems.push('DATABASE_URL usa senha padrão; gere uma senha forte');
     }
+    if (!adminApiToken || adminApiToken.length < ADMIN_TOKEN_MIN_LENGTH) {
+      problems.push(
+        `ADMIN_API_TOKEN precisa ter ao menos ${ADMIN_TOKEN_MIN_LENGTH} caracteres (openssl rand -hex 32)`,
+      );
+    }
     if (problems.length > 0) {
       throw new Error(`Configuração insegura para produção:\n- ${problems.join('\n- ')}`);
     }
@@ -78,5 +92,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     geocoderUserAgent,
     corsOrigins,
     trustProxy: intVar(source, 'TRUST_PROXY', 0, 0),
+    adminApiToken,
   };
 }
